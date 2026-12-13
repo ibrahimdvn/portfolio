@@ -15,4 +15,4 @@ await mkdir(output, { recursive: true });
 for (const file of publicFiles) {
   await cp(path.join(root, file), path.join(output, file));
 }
-console.log(`Netlify için ${publicFiles.length} statik dosya dist/ klasörüne hazırlandı.`);
+console.log(`${publicFiles.length} statik site dosyası dist/ klasörüne hazırlandı.`);

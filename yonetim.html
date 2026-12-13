@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111214">
+  <meta name="theme-color" content="#FFF9EF">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="logo.svg">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Kişisel web sitesi içerik yönetimi.">
-  <title>İçerik Yönetimi — İbrahim Can Düven</title>
+  <title>İçerik Yönetimi  |  İbrahim Can Düven</title>
   <link rel="stylesheet" href="styles.css">
   <script src="ui.js" defer></script>
   <script src="i18n.js" defer></script>
@@ -28,7 +28,7 @@
     <div class="admin-heading">
       <p class="section-kicker">YÖNETİM <span>/</span> İÇERİK</p>
       <h1>İçerik yönetimi</h1>
-      <p>Projeleri ve araştırma notlarını buradan ekleyip düzenleyebilirsin. Değişiklikler merkezi PostgreSQL veritabanına kaydedilir.</p>
+      <p>Projeleri, araştırma notlarını ve podcast bölümlerini buradan ekleyip düzenleyebilirsin.</p>
     </div>
     <section class="admin-section" aria-labelledby="projects-admin-title">
       <div class="admin-section-heading"><div><p class="section-kicker">01 <span>/</span> ÇALIŞMALAR</p><h2 id="projects-admin-title">Projeler</h2></div><button class="button button-secondary" id="new-project" type="button">Yeni proje ekle <span aria-hidden="true">＋</span></button></div>
@@ -93,8 +93,35 @@
         <div class="form-actions"><button class="button button-primary" type="submit">Kaydet</button><button class="button button-quiet" data-cancel-form type="button">Vazgeç</button></div>
       </form>
     </section>
+    <section class="admin-section" aria-labelledby="podcasts-admin-title">
+      <div class="admin-section-heading"><div><p class="section-kicker">03 <span>/</span> SESLİ İÇERİK</p><h2 id="podcasts-admin-title">Podcast bölümleri</h2></div><button class="button button-secondary" id="new-podcast" type="button">Yeni bölüm ekle <span aria-hidden="true">＋</span></button></div>
+      <div id="admin-podcast-list" class="admin-item-list"></div>
+      <form id="podcast-form" class="admin-form" hidden>
+        <h3 id="podcast-form-title">Podcast bölümü ekle</h3>
+        <input type="hidden" name="originalId">
+        <div class="form-grid">
+          <label>Bölüm adı<input name="title" required maxlength="160"></label>
+          <label>Bölüm numarası veya seri<input name="category" maxlength="80" placeholder="Örn. Bölüm 01"></label>
+          <label>Bağlantı kimliği<input name="id" required pattern="[a-z0-9\-]+" maxlength="60" placeholder="ornek-bolum"></label>
+          <label>Yayın tarihi<input name="date" maxlength="30" placeholder="GG.AA.YYYY"></label>
+          <label>Süre<input name="duration" maxlength="30" placeholder="Örn. 24 dk"></label>
+          <label>Bölüm sayfası bağlantısı <span class="field-hint">(isteğe bağlı)</span><input name="url" type="url" placeholder="https://"></label>
+          <label class="form-full">Ses dosyası adresi <span class="field-hint">(isteğe bağlı, https://)</span><input name="audioUrl" type="url" placeholder="https://.../episode.mp3"></label>
+          <label class="form-full">Kısa açıklama<textarea name="summary" required rows="2" maxlength="300"></textarea></label>
+          <details class="form-full translation-fields">
+            <summary>İngilizce çeviriler <span class="field-hint">(isteğe bağlı)</span></summary>
+            <div class="form-grid">
+              <label>Bölüm adı<input name="titleEn" maxlength="160"></label>
+              <label>Seri<input name="categoryEn" maxlength="80"></label>
+              <label class="form-full">Kısa açıklama<textarea name="summaryEn" rows="2" maxlength="300"></textarea></label>
+            </div>
+          </details>
+        </div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Kaydet</button><button class="button button-quiet" data-cancel-form type="button">Vazgeç</button></div>
+      </form>
+    </section>
     <section class="admin-tools" aria-labelledby="backup-title">
-      <div><p class="section-kicker">03 <span>/</span> VERİ</p><h2 id="backup-title">Yedekle ve geri yükle</h2><p>Proje ve notlarını JSON olarak dışa aktar veya daha önce aldığın yedeği içe aktar.</p></div>
+      <div><p class="section-kicker">04 <span>/</span> VERİ</p><h2 id="backup-title">Yedekle ve geri yükle</h2><p>Proje, not ve podcast bölümlerini JSON olarak dışa aktar veya daha önce aldığın yedeği içe aktar.</p></div>
       <div class="backup-actions"><button class="button button-secondary" id="export-content" type="button">Yedekle <span aria-hidden="true">↓</span></button><label class="button button-quiet import-button" for="import-content">Yedeği içe aktar <span aria-hidden="true">↑</span></label><input id="import-content" type="file" accept="application/json,.json" hidden></div>
     </section>
     <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>

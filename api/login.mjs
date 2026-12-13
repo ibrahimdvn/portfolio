@@ -1,9 +1,7 @@
 import {
   clearLoginFailures, clientIp, createSession, ensureAdmin, getLoginThrottle, hashIp,
   json, recordLoginFailure, sameOrigin, verifyAdmin
-} from "../lib/security.mjs";
-
-export const config = { path: "/api/login" };
+} from "../db/security.mjs";
 
 export default async function loginHandler(request, context) {
   if (request.method !== "POST") return json(405, { message: "Bu istek yöntemi desteklenmiyor." }, { allow: "POST" });
@@ -30,7 +28,8 @@ export default async function loginHandler(request, context) {
     }
     await clearLoginFailures(ipHash);
     return json(200, { authenticated: true }, { "set-cookie": await createSession(request) });
-  } catch {
+  } catch (error) {
+    console.error("Yönetici girişi veritabanı hatası:", error.code || error.name || "Error");
     return json(503, { message: "Giriş hizmeti kullanılamıyor. Veritabanı ve yönetici ayarlarını kontrol et." });
   }
 }

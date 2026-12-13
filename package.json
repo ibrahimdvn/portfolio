@@ -8,10 +8,14 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node --env-file=.env server.mjs",
-    "dev": "node --env-file=.env --watch server.mjs"
+    "dev": "node --env-file=.env --watch server.mjs",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose stop postgres",
+    "db:setup": "node --env-file=.env scripts/db-setup.mjs",
+    "db:migrate": "node --env-file=.env scripts/migrate.mjs",
+    "db:status": "node --env-file=.env scripts/db-status.mjs"
   },
   "dependencies": {
-    "@netlify/database": "^2.0.3",
     "pg": "^8.23.1"
   }
 }

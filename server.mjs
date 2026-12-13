@@ -2,12 +2,12 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { initializeDatabase } from "./netlify/lib/database.mjs";
-import { sessionIsValid } from "./netlify/lib/security.mjs";
-import contentHandler from "./netlify/functions/content.mjs";
-import loginHandler from "./netlify/functions/login.mjs";
-import logoutHandler from "./netlify/functions/logout.mjs";
-import sessionHandler from "./netlify/functions/session.mjs";
+import { initializeDatabase } from "./db/database.mjs";
+import { sessionIsValid } from "./db/security.mjs";
+import contentHandler from "./api/content.mjs";
+import loginHandler from "./api/login.mjs";
+import logoutHandler from "./api/logout.mjs";
+import sessionHandler from "./api/session.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
@@ -36,7 +36,7 @@ function securityHeaders(response) {
   response.setHeader("X-Frame-Options", "DENY");
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self' https: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 }
 
 async function readRequest(request, limit = 2 * 1024 * 1024) {
@@ -73,7 +73,8 @@ async function serveStatic(request, response, pathname) {
   catch { response.writeHead(400).end("Bad request"); return; }
   const fileName = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
   const filePath = path.resolve(ROOT, fileName);
-  if (path.dirname(filePath) !== ROOT || !PUBLIC_FILES.has(path.basename(filePath))) {
+  const isAllowedPath = path.dirname(filePath) === ROOT && PUBLIC_FILES.has(path.basename(filePath));
+  if (!isAllowedPath) {
     response.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Not found");
     return;
   }
@@ -111,7 +112,8 @@ const server = createServer(async (request, response) => {
     }
     if (url.pathname === "/yonetim.html" && request.method === "GET") {
       const webRequest = await toWebRequest(request, url);
-      if (!await sessionIsValid(webRequest)) {
+      const authenticated = await sessionIsValid(webRequest);
+      if (!authenticated) {
         response.writeHead(302, { location: "/giris.html?next=yonetim.html", "cache-control": "no-store" }).end();
         return;
       }
@@ -131,9 +133,9 @@ const server = createServer(async (request, response) => {
 
 try {
   await initializeDatabase();
-  server.listen(PORT, HOST, () => console.log(`Site ve PostgreSQL API hazır: http://${HOST}:${PORT}`));
 } catch (error) {
-  console.error("PostgreSQL bağlantısı kurulamadı. .env içindeki PGHOST, PGPORT, PGUSER, PGPASSWORD ve PGDATABASE ayarlarını kontrol et.");
-  console.error("Hata türü:", error.name || "Error");
-  process.exitCode = 1;
+  console.error("PostgreSQL bağlantısı veya migration başarısız. .env ve veritabanı hizmetini kontrol edin.");
+  console.error("Hata türü:", error.code || error.name || "Error");
+  process.exit(1);
 }
+server.listen(PORT, HOST, () => console.log(`Site ve PostgreSQL API hazır: http://${HOST}:${PORT}`));

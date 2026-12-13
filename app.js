@@ -8,12 +8,12 @@
   }
 
   function localized(item, field) {
-    if (i18n && i18n.language === "en" && item[field + "En"]) return item[field + "En"];
-    return t(item[field]);
+    const value = i18n && i18n.language === "en" && item[field + "En"] ? item[field + "En"] : t(item[field]);
+    return String(value || "").replace(/[\u2013\u2014\u2015]/g, " | ");
   }
 
   function escapeHtml(value) {
-    return String(value || "").replace(/[&<>"']/g, function (character) {
+    return String(value || "").replace(/[\u2013\u2014\u2015]/g, " | ").replace(/[&<>"']/g, function (character) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
     });
   }
@@ -30,7 +30,7 @@
       return '<article class="project-item">' +
         '<span class="project-number">' + String(index + 1).padStart(2, "0") + '</span>' +
         '<div class="project-main"><p class="project-category">' + escapeHtml(localized(project, "category")) + '</p>' +
-        '<h3><a href="' + url + '">' + escapeHtml(localized(project, "title")) + '<span class="project-subtitle"> — ' + escapeHtml(localized(project, "subtitle")) + '</span></a></h3>' +
+        '<h3><a href="' + url + '">' + escapeHtml(localized(project, "title")) + '<span class="project-subtitle"> | ' + escapeHtml(localized(project, "subtitle")) + '</span></a></h3>' +
         '<p class="project-summary">' + escapeHtml(localized(project, "summary")) + '</p></div>' +
         '<div class="project-meta"><span class="status-dot" aria-hidden="true"></span><span>' + escapeHtml(localized(project, "status")) + '</span>' +
         '<a class="arrow-link" href="' + url + '" aria-label="' + escapeHtml(localized(project, "title") + " " + t("projesini incele")) + '">↗</a></div></article>';
@@ -57,6 +57,42 @@
     }).join("");
   }
 
+  function safeUrl(value, httpsOnly) {
+    try {
+      const url = new URL(value);
+      if (httpsOnly ? url.protocol === "https:" : (url.protocol === "http:" || url.protocol === "https:")) return url.href;
+    } catch (error) { return ""; }
+    return "";
+  }
+
+  function renderPodcasts(podcasts) {
+    const target = document.getElementById("podcast-list");
+    if (!target) return;
+    const intro = document.querySelector(".podcast-intro");
+    const status = document.querySelector(".podcast-status");
+    if (!podcasts.length) {
+      target.innerHTML = "";
+      if (intro) intro.hidden = false;
+      if (status) status.hidden = false;
+      return;
+    }
+    if (intro) intro.hidden = true;
+    if (status) status.hidden = true;
+    target.innerHTML = podcasts.slice().sort(function (a, b) {
+      return (b.date || "").localeCompare(a.date || "");
+    }).map(function (episode, index) {
+      const audioUrl = safeUrl(episode.audioUrl || "", true);
+      const pageUrl = safeUrl(episode.url || "", false);
+      return '<article class="podcast-episode"><div class="podcast-episode-number mono">' + String(index + 1).padStart(2, "0") + '</div>' +
+        '<div class="podcast-episode-copy"><p class="podcast-episode-meta mono">' + escapeHtml(localized(episode, "category") || t("PODCAST BÖLÜMÜ")) + '</p>' +
+        '<h3>' + escapeHtml(localized(episode, "title")) + '</h3><p>' + escapeHtml(localized(episode, "summary")) + '</p>' +
+        (audioUrl ? '<audio controls preload="none" src="' + escapeHtml(audioUrl) + '" aria-label="' + escapeHtml(localized(episode, "title")) + '"></audio>' : "") +
+        '</div><div class="podcast-episode-details mono"><span>' + escapeHtml(episode.date || "") + '</span><span>' + escapeHtml(episode.duration || "") + '</span>' +
+        (pageUrl ? '<a href="' + escapeHtml(pageUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t("Bölümü aç")) + ' ↗</a>' : "") +
+        '</div></article>';
+    }).join("");
+  }
+
   function renderDetail(content) {
     const params = new URLSearchParams(window.location.search);
     const type = params.get("tip");
@@ -67,13 +103,13 @@
     const main = document.querySelector("[data-detail-root]");
     if (!main) return;
     if (!item) {
-      document.title = t("İçerik bulunamadı") + " — İbrahim Can Düven";
+      document.title = t("İçerik bulunamadı") + " | İbrahim Can Düven";
       main.innerHTML = '<section class="detail-page section-shell"><a class="back-link" href="index.html#projeler">' + escapeHtml(t("← Ana sayfaya dön")) + '</a><p class="section-kicker">' + escapeHtml(t("İçerik bulunamadı")) + '</p><h1>' + escapeHtml(t("Bu sayfa mevcut değil.")) + '</h1><p>' + escapeHtml(t("İçerik kaldırılmış veya bağlantı değişmiş olabilir.")) + '</p></section>';
       return;
     }
     const isProject = Boolean(project);
-    const title = isProject ? localized(item, "title") + " — " + localized(item, "subtitle") : localized(item, "title");
-    document.title = title + " — İbrahim Can Düven";
+    const title = isProject ? localized(item, "title") + " | " + localized(item, "subtitle") : localized(item, "title");
+    document.title = title + " | İbrahim Can Düven";
     document.querySelector('meta[name="description"]').setAttribute("content", localized(item, "summary"));
     const contentBody = isProject
       ? '<div class="detail-prose"><p>' + escapeHtml(localized(item, "description")).replace(/\n/g, "<br>") + '</p>' +
@@ -121,21 +157,31 @@
   }
 
   let content = null;
+  function acceptContent(value) {
+    content = {
+      projects: Array.isArray(value?.projects) ? value.projects : [],
+      notes: Array.isArray(value?.notes) ? value.notes : [],
+      podcasts: Array.isArray(value?.podcasts) ? value.podcasts : []
+    };
+    renderProjects(content.projects);
+    renderNotes(content.notes);
+    renderPodcasts(content.podcasts);
+    renderDetail(content);
+  }
+
   fetch("/api/content", { cache: "no-store" }).then(function (response) {
     if (!response.ok) throw new Error("İçerik sunucudan alınamadı.");
     return response.json();
   }).then(function (result) {
-    content = result.content && Array.isArray(result.content.projects) && Array.isArray(result.content.notes)
-      ? result.content : { projects: [], notes: [] };
-    renderProjects(content.projects);
-    renderNotes(content.notes);
-    renderDetail(content);
+    acceptContent(result.content);
   }).catch(function (error) {
     console.error("Veritabanı içeriği alınamadı.", error);
     const projectList = document.getElementById("project-list");
     const noteList = document.getElementById("note-list");
-    if (projectList) projectList.innerHTML = '<p class="empty-state">İçerik veritabanına şu anda ulaşılamıyor.</p>';
-    if (noteList) noteList.innerHTML = '<p class="empty-state">İçerik veritabanına şu anda ulaşılamıyor.</p>';
+    const podcastList = document.getElementById("podcast-list");
+    if (projectList) projectList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Projeler şu anda yüklenemedi.")) + '</p>';
+    if (noteList) noteList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Notlar şu anda yüklenemedi.")) + '</p>';
+    if (podcastList) podcastList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Podcast bölümleri şu anda yüklenemedi.")) + '</p>';
   });
   initNavigation();
   initBackToTop();
@@ -143,6 +189,7 @@
     if (!content) return;
     renderProjects(content.projects);
     renderNotes(content.notes);
+    renderPodcasts(content.podcasts);
     renderDetail(content);
   });
 }());
