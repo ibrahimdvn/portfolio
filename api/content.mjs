@@ -1,5 +1,5 @@
-import { getDb } from "../lib/database.mjs";
-import { json, sessionIsValid, sameOrigin } from "../lib/security.mjs";
+import { getDb } from "../db/database.mjs";
+import { json, sessionIsValid, sameOrigin } from "../db/security.mjs";
 
 export default async function contentHandler(request) {
   try {
@@ -25,7 +25,8 @@ export default async function contentHandler(request) {
       [JSON.stringify(content)]
     );
     return json(200, { saved: true });
-  } catch {
+  } catch (error) {
+    console.error("İçerik veritabanı isteği başarısız:", error.code || error.name || "Error");
     return json(503, { message: "Veritabanı işlemi tamamlanamadı." });
   }
 }

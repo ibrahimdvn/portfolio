@@ -48,7 +48,7 @@
       });
       const result = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(result.message || "İçerik kaydedilemedi.");
-      announce(result.storageMode === "local-file" ? "İçerik yerel dosyaya kaydedildi; canlı siteye aktarılmadı." : t("İçerik veritabanına kaydedildi."));
+      announce(t("İçerik veritabanına kaydedildi."));
       renderLists();
       return true;
     } catch (error) {
@@ -64,8 +64,6 @@
       const response = await fetch("/api/content", { credentials: "same-origin", cache: "no-store" });
       if (!response.ok) throw new Error("Veritabanındaki içerik alınamadı.");
       const result = await response.json();
-      const storageNotice = document.getElementById("storage-mode-notice");
-      if (storageNotice) storageNotice.hidden = result.storageMode !== "local-file";
       if (result.content && Array.isArray(result.content.projects) && Array.isArray(result.content.notes)) {
         content = normalizeContent(result.content);
       } else {

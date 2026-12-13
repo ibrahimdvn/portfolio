@@ -2,6 +2,4 @@
 .env.*
 node_modules/
 dist/
-.netlify/
-.local-content.json
-.local-content.json.tmp
+portfolio-backup.sql

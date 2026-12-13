@@ -1,34 +1,62 @@
-# İbrahim Can Düven  |  Merakın İzinde
+# İbrahim Can Düven Portfolio
 
-Teknoloji, bilim ve insan üzerine merakla düşünen İbrahim Can Düven'in kişisel sitesi. Projeler, araştırma yazıları ve öğrenme yolculuğu bu sitede yer alır.
+Kişisel portfolyo sitesi. Uygulama sunucusu Node.js kullanır; içerik ve yönetici oturumları PostgreSQL'de saklanır.
 
-## Altyapı
+## Gereksinimler
 
-- Netlify üzerinde statik site ve serverless Functions
-- Netlify Database üzerinden PostgreSQL
-- İçerik ve yönetici oturumları merkezi veritabanında saklanır
+- Node.js 22 veya üzeri
+- Docker Desktop, PostgreSQL 17 container'ını çalıştırmak için
 
-Netlify dağıtımı için Netlify Database etkinleştirilmiş, veritabanı bağlantısı projeye bağlanmış olmalıdır. `netlify/database/migrations/` altındaki SQL geçişi proje ilk kez bağlandığında gerekli tabloları ve mevcut herkese açık site içeriğini oluşturur. Yönetici parolası depoya eklenmez; yönetici bilgileri yalnızca Netlify proje ortam değişkenlerinde tutulur.
+## İlk kurulum
 
-## Yerel geliştirme
-
-Node.js 22.12 veya üzeri gerekir.
+1. `.env.example` dosyasını `.env` adıyla kopyala.
+2. `.env` içinde `PGPASSWORD`, `ADMIN_USERNAME` ve `ADMIN_PASSWORD` değerlerini değiştir. Yönetici parolasını uzun ve benzersiz seç.
+3. Bağımlılıkları kur:
 
 ```sh
 npm install
-npm run build
-docker compose up -d
+```
+
+4. PostgreSQL container'ını başlat, bağlantıyı bekle ve şema geçişlerini uygula:
+
+```sh
+npm run db:setup
+npm run db:status
+```
+
+5. Uygulamayı başlat:
+
+```sh
 npm start
 ```
 
-Yerel site `http://localhost:3000` adresinde açılır. PostgreSQL bağlantısı ve yönetici hesabı `.env` dosyasından okunur; gizli değerleri depoya ekleme. Yerel PostgreSQL verileri `portfolio-postgres-data` Docker volume'unda saklanır.
+Site `http://localhost:3000` adresinde açılır. Uygulama başlarken PostgreSQL bağlantısını kontrol eder ve bekleyen migration'ları çalıştırır. Veritabanına bağlanamazsa uygulama dosya yedeğine geçmez, hata ile durur.
 
-## Dağıtım
+İlk yönetici girişi sırasında `.env` içindeki yönetici bilgileri parola özetiyle `admin_credentials` tablosuna eklenir. Projeler, notlar ve podcast bölümleri `site_content` JSONB alanında tutulur.
 
-Netlify projesini GitHub deposuna bağla. `netlify.toml` derleme komutunu ve yayın klasörünü tanımlar. Derleme, sadece tarayıcıda kullanılması gereken izinli site dosyalarını `dist/` içine kopyalar; sunucu kodu, SQL geçişleri, dokümantasyon ve ortam dosyaları statik olarak yayınlanmaz.
+## Veritabanı yönetimi
 
-Netlify Functions `netlify/functions/` dizininden `/api/content`, `/api/login`, `/api/session` ve `/api/logout` yollarına sunulur. `netlify/database/migrations/` altındaki geçişler PostgreSQL şemasını kurar ve mevcut site içeriklerini başlangıç verisi olarak ekler. Yönetici parolası/veritabanı bağlantısı gizli değerlerini GitHub'a koyma.
+Migration dosyaları `db/migrations/` dizinindedir. Uygulama migration'ları adlarına göre sıralı uygular ve `app_migrations` tablosuna kaydeder. Uygulanmış migration dosyalarını değiştirme; yeni değişiklikler için yeni SQL dosyası ekle.
 
-## İçerik yedeği
+PostgreSQL verileri `portfolio-postgres-data` adlı Docker volume'unda kalıcıdır. Container'ı durdurup başlatmak verileri silmez:
 
-Yönetim ekranından eklenen veya düzenlenen içerikler merkezi PostgreSQL veritabanına yazılır. Veritabanı için Netlify Database'in desteklediği dışa aktarma/yedekleme yöntemlerini düzenli kullan.
+```sh
+docker compose stop postgres
+docker compose start postgres
+```
+
+Veritabanı yedeği al:
+
+```sh
+docker compose exec -T postgres pg_dump -U portfolio_app -d ibrahim_can_duven_site > portfolio-backup.sql
+```
+
+Yedek dosyasını güvenli sakla ve Git'e ekleme. Parolaları, `.env` dosyasını veya veritabanı yedeklerini depoya koyma.
+
+## Derleme
+
+```sh
+npm run build
+```
+
+Üretilen statik dosyalar `dist/` dizinine yazılır. Dinamik içerik ve yönetici işlemleri için uygulama sunucusunun ve PostgreSQL'in birlikte çalışması gerekir.

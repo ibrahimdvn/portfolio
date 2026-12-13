@@ -223,9 +223,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .login-footer { width: min(calc(100% - 32px), var(--page-width)); margin-inline: auto; padding: 15px var(--gutter); border-top: 1px solid var(--line); background: var(--paper); color: var(--muted); font-family: var(--mono); font-size: 8px; }
 .admin-main { width: min(calc(100% - 32px), var(--page-width)); margin-inline: auto; background: var(--paper); padding: 54px var(--gutter) 70px; }
 .admin-heading { max-width: 740px; }
-.admin-storage-notice { margin: 24px 0 0; padding: 16px; border: 1px solid var(--line); border-left: 2px solid var(--accent); color: var(--muted); font-size: 12px; line-height: 1.7; }
-.admin-storage-notice[hidden] { display: none; }
-.admin-storage-notice code { color: var(--ink); font-family: var(--mono); }
 .admin-heading h1 { font-size: clamp(40px, 6vw, 68px); }
 .admin-heading > p:last-child { max-width: 540px; margin: 13px 0 0; color: var(--muted); font-size: 11px; }
 .admin-notice { margin-top: 28px; padding: 14px 17px; border-left: 2px solid var(--accent-dark); background: #fff2dc; }

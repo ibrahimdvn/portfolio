@@ -176,24 +176,12 @@
     acceptContent(result.content);
   }).catch(function (error) {
     console.error("Veritabanı içeriği alınamadı.", error);
-    if (window.SiteContentFallback) {
-      acceptContent(window.SiteContentFallback);
-      if (window.SiteUI) window.SiteUI.notify(t("Canlı içerik alınamadı. Yayınlı içerik gösteriliyor."), "error");
-      return;
-    }
-    fetch("/content-seed.json", { cache: "no-store" }).then(function (response) {
-      if (!response.ok) throw new Error("Yayın içeriği yüklenemedi.");
-      return response.json();
-    }).then(function (fallback) {
-      acceptContent(fallback);
-      if (window.SiteUI) window.SiteUI.notify(t("Canlı içerik alınamadı. Yayınlı içerik gösteriliyor."), "error");
-    }).catch(function (fallbackError) {
-      console.error("Yayın içeriği de yüklenemedi.", fallbackError);
-      const projectList = document.getElementById("project-list");
-      const noteList = document.getElementById("note-list");
-      if (projectList) projectList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Projeler şu anda yüklenemedi.")) + '</p>';
-      if (noteList) noteList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Notlar şu anda yüklenemedi.")) + '</p>';
-    });
+    const projectList = document.getElementById("project-list");
+    const noteList = document.getElementById("note-list");
+    const podcastList = document.getElementById("podcast-list");
+    if (projectList) projectList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Projeler şu anda yüklenemedi.")) + '</p>';
+    if (noteList) noteList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Notlar şu anda yüklenemedi.")) + '</p>';
+    if (podcastList) podcastList.innerHTML = '<p class="empty-state">' + escapeHtml(t("Podcast bölümleri şu anda yüklenemedi.")) + '</p>';
   });
   initNavigation();
   initBackToTop();

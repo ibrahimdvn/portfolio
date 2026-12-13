@@ -8,7 +8,7 @@ let pool;
 
 export function getDb() {
   if (!pool) {
-    const connectionString = process.env.NETLIFY_DB_URL || process.env.DATABASE_URL;
+    const connectionString = process.env.DATABASE_URL;
     pool = new Pool(connectionString ? { connectionString } : {
       host: process.env.PGHOST || "127.0.0.1",
       port: Number(process.env.PGPORT || 5432),
@@ -16,6 +16,7 @@ export function getDb() {
       password: process.env.PGPASSWORD,
       database: process.env.PGDATABASE || "ibrahim_can_duven_site",
       max: Number(process.env.PG_POOL_SIZE || 5),
+      connectionTimeoutMillis: 5000,
       ...(process.env.PGSSL === "true" ? { ssl: { rejectUnauthorized: true } } : {})
     });
   }
@@ -24,11 +25,12 @@ export function getDb() {
 
 export async function initializeDatabase() {
   const db = getDb();
+  await db.pool.query("SELECT 1");
   await db.pool.query(`CREATE TABLE IF NOT EXISTS app_migrations (
     name TEXT PRIMARY KEY,
     applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
-  const migrationDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../database/migrations");
+  const migrationDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "migrations");
   const migrationNames = (await readdir(migrationDirectory)).filter(function (name) { return name.endsWith(".sql"); }).sort();
   const client = await db.pool.connect();
   try {
