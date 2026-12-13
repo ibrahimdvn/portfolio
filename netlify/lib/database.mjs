@@ -1,5 +1,5 @@
 import pg from "pg";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -28,22 +28,26 @@ export async function initializeDatabase() {
     name TEXT PRIMARY KEY,
     applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
-  const migrationName = "20261111120000_create_site_tables.sql";
-  const migrationPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../database/migrations", migrationName);
-  const migrationSql = await readFile(migrationPath, "utf8");
+  const migrationDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../database/migrations");
+  const migrationNames = (await readdir(migrationDirectory)).filter(function (name) { return name.endsWith(".sql"); }).sort();
   const client = await db.pool.connect();
   try {
-    await client.query("BEGIN");
-    await client.query("SELECT pg_advisory_xact_lock($1)", [86421001]);
-    const { rows } = await client.query("SELECT 1 FROM app_migrations WHERE name = $1", [migrationName]);
-    if (!rows.length) {
-      await client.query(migrationSql);
-      await client.query("INSERT INTO app_migrations (name) VALUES ($1)", [migrationName]);
+    for (const migrationName of migrationNames) {
+      await client.query("BEGIN");
+      try {
+        await client.query("SELECT pg_advisory_xact_lock($1)", [86421001]);
+        const { rows } = await client.query("SELECT 1 FROM app_migrations WHERE name = $1", [migrationName]);
+        if (!rows.length) {
+          const migrationSql = await readFile(path.join(migrationDirectory, migrationName), "utf8");
+          await client.query(migrationSql);
+          await client.query("INSERT INTO app_migrations (name) VALUES ($1)", [migrationName]);
+        }
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      }
     }
-    await client.query("COMMIT");
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
   } finally {
     client.release();
   }

@@ -3,8 +3,6 @@ import {
   json, recordLoginFailure, sameOrigin, verifyAdmin
 } from "../lib/security.mjs";
 
-export const config = { path: "/api/login" };
-
 export default async function loginHandler(request, context) {
   if (request.method !== "POST") return json(405, { message: "Bu istek yöntemi desteklenmiyor." }, { allow: "POST" });
   if (!sameOrigin(request)) return json(403, { message: "İstek doğrulanamadı." });

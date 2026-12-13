@@ -1,7 +1,5 @@
 import { clearSession, json, sameOrigin } from "../lib/security.mjs";
 
-export const config = { path: "/api/logout" };
-
 export default async function logoutHandler(request) {
   if (request.method !== "POST") return json(405, { message: "Bu istek yöntemi desteklenmiyor." }, { allow: "POST" });
   if (!sameOrigin(request)) return json(403, { message: "İstek doğrulanamadı." });

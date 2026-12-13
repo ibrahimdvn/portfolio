@@ -5,8 +5,9 @@
   const i18n = window.SiteI18n;
   const projectForm = document.getElementById("project-form");
   const noteForm = document.getElementById("note-form");
+  const podcastForm = document.getElementById("podcast-form");
   const status = document.getElementById("admin-status");
-  let content = { projects: [], notes: [] };
+  let content = { projects: [], notes: [], podcasts: [] };
 
   function t(value) {
     return i18n ? i18n.t(value || "") : value || "";
@@ -20,14 +21,22 @@
   function loadLegacyContent() {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (!stored) return { projects: [], notes: [] };
+      if (!stored) return { projects: [], notes: [], podcasts: [] };
       const parsed = JSON.parse(stored);
-      if (parsed && Array.isArray(parsed.projects) && Array.isArray(parsed.notes)) return parsed;
+      if (parsed && Array.isArray(parsed.projects) && Array.isArray(parsed.notes)) return { ...parsed, podcasts: Array.isArray(parsed.podcasts) ? parsed.podcasts : [] };
       throw new Error("İçerik dosyasının biçimi geçersiz.");
     } catch (error) {
       console.warn("Kayıtlı içerik yüklenemedi; varsayılan içerik kullanılıyor.", error);
-      return { projects: [], notes: [] };
+      return { projects: [], notes: [], podcasts: [] };
     }
+  }
+
+  function normalizeContent(value) {
+    return {
+      projects: Array.isArray(value?.projects) ? value.projects : [],
+      notes: Array.isArray(value?.notes) ? value.notes : [],
+      podcasts: Array.isArray(value?.podcasts) ? value.podcasts : []
+    };
   }
 
   async function saveContent() {
@@ -39,7 +48,7 @@
       });
       const result = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(result.message || "İçerik kaydedilemedi.");
-      announce(t("İçerik veritabanına kaydedildi."));
+      announce(result.storageMode === "local-file" ? "İçerik yerel dosyaya kaydedildi; canlı siteye aktarılmadı." : t("İçerik veritabanına kaydedildi."));
       renderLists();
       return true;
     } catch (error) {
@@ -55,10 +64,12 @@
       const response = await fetch("/api/content", { credentials: "same-origin", cache: "no-store" });
       if (!response.ok) throw new Error("Veritabanındaki içerik alınamadı.");
       const result = await response.json();
+      const storageNotice = document.getElementById("storage-mode-notice");
+      if (storageNotice) storageNotice.hidden = result.storageMode !== "local-file";
       if (result.content && Array.isArray(result.content.projects) && Array.isArray(result.content.notes)) {
-        content = result.content;
+        content = normalizeContent(result.content);
       } else {
-        content = loadLegacyContent();
+        content = normalizeContent(loadLegacyContent());
         const saved = await saveContent();
         if (!saved) return;
         window.localStorage.removeItem(STORAGE_KEY);
@@ -66,7 +77,7 @@
       renderLists();
       return true;
     } catch (error) {
-      content = { projects: [], notes: [] };
+      content = { projects: [], notes: [], podcasts: [] };
       renderLists();
       announce(t("Veritabanına bağlanılamadı. Yönetim sunucusunu kontrol et."));
       console.error("İçerik başlatılırken veritabanı okunamadı.", error);
@@ -87,7 +98,7 @@
   }
 
   function escapeHtml(value) {
-    return String(value || "").replace(/[&<>"']/g, function (character) {
+    return String(value || "").replace(/[\u2013\u2014\u2015]/g, " | ").replace(/[&<>"']/g, function (character) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character];
     });
   }
@@ -105,11 +116,18 @@
           '<div class="admin-item-actions"><button type="button" data-edit="note" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("Düzenle")) + '</button><button type="button" data-delete="note" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("Sil")) + '</button></div></article>';
       }).join("")
       : '<p class="admin-list-empty">' + escapeHtml(t("Henüz not eklenmedi.")) + '</p>';
+    document.getElementById("admin-podcast-list").innerHTML = content.podcasts.length
+      ? content.podcasts.map(function (item) {
+        return '<article class="admin-item"><div><strong>' + escapeHtml(localized(item, "title")) + '</strong><span>' + escapeHtml(item.date || t("Tarih eklenmedi")) + (item.duration ? ' · ' + escapeHtml(item.duration) : "") + '</span></div>' +
+          '<div class="admin-item-actions"><button type="button" data-edit="podcast" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("Düzenle")) + '</button><button type="button" data-delete="podcast" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(t("Sil")) + '</button></div></article>';
+      }).join("")
+      : '<p class="admin-list-empty">' + escapeHtml(t("Henüz podcast bölümü eklenmedi.")) + '</p>';
   }
 
   function showForm(form) {
     projectForm.hidden = form !== projectForm;
     noteForm.hidden = form !== noteForm;
+    podcastForm.hidden = form !== podcastForm;
     form.scrollIntoView({ behavior: "smooth", block: "start" });
     form.querySelector("input:not([type=hidden]), textarea, select").focus({ preventScroll: true });
   }
@@ -160,8 +178,28 @@
     showForm(noteForm);
   }
 
+  function fillPodcast(item) {
+    const fields = podcastForm.elements;
+    fields.originalId.value = item.id;
+    fields.id.value = item.id;
+    fields.title.value = item.title || "";
+    fields.category.value = item.category || "";
+    fields.date.value = item.date || "";
+    fields.duration.value = item.duration || "";
+    fields.summary.value = item.summary || "";
+    fields.audioUrl.value = item.audioUrl || "";
+    fields.url.value = item.url || "";
+    fields.titleEn.value = item.titleEn || "";
+    fields.categoryEn.value = item.categoryEn || "";
+    fields.summaryEn.value = item.summaryEn || "";
+    document.getElementById("podcast-form-title").textContent = "Podcast bölümünü düzenle";
+    if (i18n) i18n.apply();
+    showForm(podcastForm);
+  }
+
   document.getElementById("new-project").addEventListener("click", function () {
     resetForm(noteForm);
+    resetForm(podcastForm);
     resetForm(projectForm);
     document.getElementById("project-form-title").textContent = "Proje ekle";
     if (i18n) i18n.apply();
@@ -185,10 +223,19 @@
   });
   document.getElementById("new-note").addEventListener("click", function () {
     resetForm(projectForm);
+    resetForm(podcastForm);
     resetForm(noteForm);
     document.getElementById("note-form-title").textContent = "Not ekle";
     if (i18n) i18n.apply();
     showForm(noteForm);
+  });
+  document.getElementById("new-podcast").addEventListener("click", function () {
+    resetForm(projectForm);
+    resetForm(noteForm);
+    resetForm(podcastForm);
+    document.getElementById("podcast-form-title").textContent = "Podcast bölümü ekle";
+    if (i18n) i18n.apply();
+    showForm(podcastForm);
   });
 
   document.querySelectorAll("[data-cancel-form]").forEach(function (button) {
@@ -200,11 +247,12 @@
       const button = event.target.closest("button");
       if (!button) return;
       const type = button.dataset.edit || button.dataset.delete;
-      const collection = type === "project" ? content.projects : content.notes;
+      const collection = type === "project" ? content.projects : type === "podcast" ? content.podcasts : content.notes;
       const index = collection.findIndex(function (item) { return item.id === button.dataset.id; });
       if (index < 0) return;
       if (button.dataset.edit) {
         if (type === "project") fillProject(collection[index]);
+        else if (type === "podcast") fillPodcast(collection[index]);
         else fillNote(collection[index]);
       } else {
         const item = collection[index];
@@ -297,6 +345,43 @@
     saveContent().then(function (saved) { if (saved) resetForm(noteForm); });
   });
 
+  podcastForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const fields = podcastForm.elements;
+    const originalId = fields.originalId.value;
+    const podcastId = fields.id.value.trim();
+    const duplicate = content.podcasts.some(function (item) { return item.id === podcastId && item.id !== originalId; });
+    if (duplicate) {
+      announce("Bu bölüm kimliği başka bir podcast bölümünde kullanılıyor.");
+      fields.id.focus();
+      return;
+    }
+    const audioUrl = fields.audioUrl.value.trim();
+    const pageUrl = fields.url.value.trim();
+    function validWebUrl(value, httpsOnly) {
+      if (!value) return true;
+      try {
+        const url = new URL(value);
+        return httpsOnly ? url.protocol === "https:" : (url.protocol === "https:" || url.protocol === "http:");
+      } catch (error) { return false; }
+    }
+    if (!validWebUrl(audioUrl, true) || !validWebUrl(pageUrl, false)) {
+      announce("Ses bağlantısı https://, bölüm bağlantısı http:// veya https:// ile başlamalı.");
+      (validWebUrl(audioUrl, true) ? fields.url : fields.audioUrl).focus();
+      return;
+    }
+    const item = {
+      id: podcastId, title: fields.title.value.trim(), category: fields.category.value.trim(),
+      date: fields.date.value.trim(), duration: fields.duration.value.trim(), summary: fields.summary.value.trim(),
+      audioUrl: audioUrl, url: pageUrl, titleEn: fields.titleEn.value.trim(),
+      categoryEn: fields.categoryEn.value.trim(), summaryEn: fields.summaryEn.value.trim()
+    };
+    const index = content.podcasts.findIndex(function (entry) { return entry.id === originalId; });
+    if (index >= 0) content.podcasts[index] = item;
+    else content.podcasts.push(item);
+    saveContent().then(function (saved) { if (saved) resetForm(podcastForm); });
+  });
+
   document.getElementById("export-content").addEventListener("click", function () {
     const file = new Blob([JSON.stringify(content, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(file);
@@ -322,7 +407,7 @@
           title: "Yedeği içe aktar", confirmLabel: "İçe aktar", destructive: true
         }).then(function (confirmed) {
           if (!confirmed) return;
-          content = imported;
+          content = normalizeContent(imported);
           saveContent();
         });
       } catch (error) {
