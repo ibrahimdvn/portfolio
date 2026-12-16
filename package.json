@@ -1,17 +1,14 @@
 {
-  "name": "ibrahim-can-duven-site",
+  "name": "developer-portfolio-template",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=18"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "start": "node --env-file=.env server.mjs",
-    "dev": "node --env-file=.env --watch server.mjs"
-  },
-  "dependencies": {
-    "@netlify/database": "^2.0.3",
-    "pg": "^8.23.1"
+    "build": "node build.mjs",
+    "dev": "node dev.mjs",
+    "test": "node --test"
   }
 }
