@@ -1,35 +1,35 @@
-# İbrahim Can Düven – Merakın İzinde
+# İbrahim Can Düven – In Pursuit of Curiosity
 
-Teknoloji, bilim ve insan üzerine merakla düşünen İbrahim Can Düven'in kişisel web sitesi. Projeler, araştırma yazıları, düşünsel çalışmalar ve kişisel öğrenme yolculuğu bu platformda bir araya gelir.
+The personal website of İbrahim Can Düven, who reflects with curiosity on technology, science, and humanity. Projects, research articles, intellectual explorations, and his personal learning journey come together on this platform.
 
-## 1. Teknolojik Altyapı
+## 1. Technical Infrastructure
 
-Proje, modern web teknolojileri kullanılarak oluşturulmuş statik bir web sitesi ve sunucu taraflı işlevlerden oluşur.
+The project consists of a static website built using modern web technologies and server-side functions.
 
-**Kullanılan teknolojiler:**
-- **Hosting ve dağıtım:** Netlify
-- **Sunucu taraflı işlemler:** Netlify Functions
-- **Veritabanı:** Netlify Database (PostgreSQL)
-- **İçerik yönetimi:** PostgreSQL tabanlı merkezi içerik sistemi
-- **Kimlik doğrulama:** Sunucu taraflı yönetici oturumu
+**Technologies used:**
+- **Hosting and deployment:** Netlify
+- **Server-side processing:** Netlify Functions
+- **Database:** Netlify Database (PostgreSQL)
+- **Content management:** Centralized content system based on PostgreSQL
+- **Authentication:** Server-side administrator login
 
-Site içerikleri ve yönetici oturumları merkezi PostgreSQL veritabanında saklanır. Böylece içerik yönetimi, statik site dosyalarından bağımsız olarak gerçekleştirilir.
+Site content and administrator login credentials are stored in a central PostgreSQL database. This allows content management to be handled independently of the static site files.
 
-## 2. Veritabanı Yapılandırması
+## 2. Database Configuration
 
-Netlify üzerinde dağıtım yapılmadan önce Netlify Database etkinleştirilmeli ve ilgili veritabanı projeye bağlanmalıdır.
+Before deploying to Netlify, Netlify Database must be enabled and the relevant database must be connected to the project.
 
-`netlify/database/migrations/` dizininde bulunan SQL geçiş dosyası, veritabanının başlangıç yapılandırmasını gerçekleştirir. İlk kurulum sırasında gerekli tablolar oluşturulur ve sitenin mevcut herkese açık içerikleri başlangıç verisi olarak veritabanına aktarılır.
+The SQL migration file located in the `netlify/database/migrations/` directory sets up the initial database configuration. During the initial setup, the necessary tables are created, and the site’s existing public content is imported into the database as seed data.
 
-Yönetici parolası ve veritabanı bağlantı bilgileri kaynak kod içerisinde tutulmaz. Bu bilgiler yalnızca Netlify proje ortam değişkenleri üzerinden yönetilir.
+The administrator password and database connection information are not stored in the source code. This information is managed exclusively through Netlify project environment variables.
 
-## 3. Yerel Geliştirme Ortamı
+## 3. Local Development Environment
 
-Projeyi yerel ortamda çalıştırmak için **Node.js 22.12 veya üzeri** bir sürüm gereklidir. Ayrıca yerel PostgreSQL altyapısı Docker Compose aracılığıyla çalıştırılır.
+To run the project in a local environment, **Node.js version 22.12 or higher** is required. Additionally, the local PostgreSQL infrastructure is run via Docker Compose.
 
-### Kurulum ve çalıştırma
+### Installation and Execution
 
-Proje dizininde aşağıdaki komutlar sırasıyla çalıştırılır:
+Run the following commands in sequence in the project directory:
 
 ```bash
 npm install
@@ -38,58 +38,35 @@ docker compose up -d
 npm start
 ```
 
-Kurulum tamamlandıktan sonra web sitesi aşağıdaki yerel adres üzerinden görüntülenebilir:
+Once installation is complete, the website can be viewed at the following local address:
 
 `http://localhost:3000`
 
-### Ortam değişkenleri
+### Environment Variables
 
-PostgreSQL bağlantı bilgileri ve yönetici hesabına ilişkin yapılandırmalar `.env` dosyası üzerinden okunur.
+PostgreSQL connection details and administrator account configurations are read from the `.env` file.
 
-Gizli bilgiler içeren bu dosya kesinlikle GitHub deposuna eklenmemelidir. Ortam değişkenlerinin doğru tanımlandığından ve yerel veritabanı bağlantısının çalıştığından emin olunmalıdır.
+This file contains sensitive information and must not be added to the GitHub repository under any circumstances. Ensure that the environment variables are correctly defined and that the local database connection is working.
 
-Yerel PostgreSQL verileri, Docker tarafından oluşturulan `portfolio-postgres-data` adlı kalıcı volume içerisinde saklanır. Böylece konteyner yeniden başlatılsa veya durdurulsa bile veritabanı verileri korunur.
+Local PostgreSQL data is stored in a persistent volume named `portfolio-postgres-data` created by Docker. This ensures that database data is preserved even if the container is restarted or stopped.
 
-## 4. Netlify Dağıtımı (Deployment)
+## 4. Netlify Deployment
 
-Projenin yayınlanması için öncelikle GitHub deposu Netlify projesine bağlanmalıdır.
+To publish the project, the GitHub repository must first be linked to a Netlify project.
 
-Dağıtım yapılandırması `netlify.toml` dosyası üzerinden yönetilir. Bu dosya derleme komutunu ve yayınlanacak dizini tanımlar.
+The deployment configuration is managed via the `netlify.toml` file. This file defines the build command and the directory to be published.
 
-Derleme işlemi sırasında yalnızca tarayıcı tarafında kullanılmasına izin verilen dosyalar `dist/` dizinine aktarılır. Sunucu tarafındaki kodlar, SQL geçiş dosyaları, dokümantasyon ve ortam yapılandırma dosyaları statik yayın paketine dahil edilmez.
+During the build process, only files permitted for use on the client side are transferred to the `dist/` directory. Server-side code, SQL migration files, documentation, and environment configuration files are not included in the static deployment package.
 
 ### Netlify Functions
 
-Sunucu taraflı işlemler `netlify/functions/` dizininde bulunan Netlify Functions aracılığıyla gerçekleştirilir.
+Server-side operations are performed via Netlify Functions located in the `netlify/functions/` directory.
 
-Uygulamanın API uç noktaları şunlardır:
+The application’s API endpoints are as follows:
 
-| API Endpoint | İşlev |
+| API Endpoint | Function |
 |---|---|
-| `/api/content` | Site içeriklerinin alınması ve yönetilmesi |
-| `/api/login` | Yönetici oturumunun başlatılması |
-| `/api/session` | Mevcut yönetici oturumunun doğrulanması |
-| `/api/logout` | Yönetici oturumunun sonlandırılması |
+| `/api/content` | Retrieving and managing site content |
 
-Veritabanı şeması ve başlangıç içerikleri `netlify/database/migrations/` dizinindeki SQL geçişleri aracılığıyla oluşturulur.
 
-**Güvenlik gereksinimleri:**
-
-Yönetici parolası, PostgreSQL bağlantı bilgileri ve diğer gizli yapılandırma değerleri GitHub deposunda saklanmamalıdır. Bu bilgiler Netlify ortam değişkenleri üzerinden tanımlanmalı ve yalnızca sunucu tarafında kullanılmalıdır.
-
-## 5. İçerik Yönetimi ve Veri Yedekleme
-
-Web sitesinin yönetim ekranı üzerinden eklenen, düzenlenen veya güncellenen içerikler merkezi PostgreSQL veritabanına kaydedilir.
-
-Bu yapı sayesinde içerik değişikliklerinin uygulanması için her seferinde yeni bir site derlemesi veya dağıtımı yapılması gerekmez. İçerikler, ilgili API uç noktaları üzerinden veritabanından alınarak ziyaretçilere sunulur.
-
-### Veritabanı yedekleme
-
-İçeriklerin güvenliğini ve sürekliliğini sağlamak amacıyla PostgreSQL veritabanının düzenli olarak yedeklenmesi gerekir.
-
-- Netlify Database tarafından desteklenen dışa aktarma ve yedekleme yöntemleri kullanılmalıdır.
-- Yedekleme işlemleri düzenli aralıklarla gerçekleştirilmelidir.
-- Veritabanı yedekleri, ana veritabanından bağımsız ve güvenli bir ortamda saklanmalıdır.
-- Yedeklerin gerektiğinde geri yüklenebildiği periyodik olarak test edilmelidir.
-
-**Önemli:** GitHub deposu uygulamanın kaynak kodunu, Netlify Database ise yönetim ekranından oluşturulan dinamik içerikleri barındırır. Bu iki bileşenin birbirinden bağımsız yedeklenmesi, projenin veri güvenliği açısından önemlidir.
+Translated with DeepL.com (free version)
