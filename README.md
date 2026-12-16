@@ -1,27 +1,30 @@
-# Developer portfolio template
+# Personal Portfolio — İbrahim Can Düven
 
-A dependency-free, static, single-page portfolio. Personal details and all entries live in `content.mjs`; the HTML is generated at build time for search engines and works without JavaScript.
+A minimal, dark-themed personal portfolio website designed to showcase backend engineering projects, relational data modeling skills, and technical background. Built with a clean editorial layout and bilingual support (EN / TR).
 
-## Get started
+## ✨ Features
 
-Install Node.js 18 or newer, then run from this directory:
+- **Minimalist Dark UI:** Clean typography, structured grid layout, and high-contrast monochrome aesthetics.
+- **Bilingual Support (EN / TR):** Instant language switching between English and Turkish.
+- **Structured Sections:**
+  - **01 / About:** Overview of engineering focus, education (Hitit University), and international exchange experience (Erasmus+ in Šiauliai, Lithuania).
+  - **02 / Selected Projects:** Curated index of full-stack and backend-focused projects with tech stack tags and direct source code links.
+  - **03 / Technologies:** Categorized technical stack covering programming languages, frontend, backend, databases, and DevOps tools.
+  - **04 / Background:** Academic credentials and exchange program details.
+  - **05 / Contact:** Direct links to email, GitHub, and ORCID.
 
-```sh
-npm run build
-npm run dev
-```
+## 🚀 Featured Projects
 
-Open `http://127.0.0.1:4173`. The preview server builds once on startup; restart it after editing content or styles. No package installation is needed.
-English is served at `/` and Turkish at `/tr/`. The language links work without JavaScript; both pages are generated at build time.
-Run `npm test` to check the generated language pages.
+1. **Network Learning Platform** — An educational platform for exploring computer networks through structured lessons, interactive simulations, and technical references (`Python`, `FastAPI`, `Jinja2`).
+2. **CineScope** — A film discovery and community platform integrating movie data from the TMDB API (`PHP`, `Laravel`, `MySQL`, `TMDB API`).
+3. **SupportDesk** — A support ticket management system featuring role-based access control, API workflows, and relational data modeling (`React`, `TypeScript`, `ASP.NET Core`, `PostgreSQL`).
+4. **SkyCast** — A weather dashboard utilizing the Open-Meteo API for real-time conditions and forecasts (`PHP`, `Laravel`, `Open-Meteo API`).
+5. **loop** — A minimal social platform built around server-side rendering and database-backed interactions (`PHP`, `Laravel`, `Blade`).
 
-## Customize
+## 🛠️ Tech Stack
 
-- Edit content and interface labels in `content.mjs`. Translatable values use `{ en: "...", tr: "..." }`; shared values can be plain strings. Supply both translations for localized values.
-- Add, remove, or reorder projects, technology categories, experience, education, and contact links in their respective arrays.
-- Leave a project URL or contact URL empty to omit the link. Add full `https://` URLs when ready. Add an email address without `mailto:`.
-- To add a project image, place an optimized image in the `public` folder, set `image` to its path relative to `public` (for example `projects/example.webp`), and provide descriptive `imageAlt` text in both languages. Remote HTTP(S) images are also supported.
-- The standalone `public/logo.svg` is used for both the header mark and favicon. Replace or edit it independently of the content.
-- Edit the variables at the top of `styles.css` to adjust the visual system. The font stack uses locally available sans-serif and monospaced fonts; it makes no external font requests.
-
-Run `npm run build` again after changes. Deploy the contents of `dist` to any static hosting provider that serves directory index files. Netlify uses the included `netlify.toml` to build and publish the site. Verify your links and image descriptions before publishing.
+- **Languages:** PHP, Python, JavaScript, SQL
+- **Frontend:** HTML, CSS, Tailwind CSS
+- **Backend:** Laravel, Django, REST API
+- **Databases:** MySQL, Relational Data Modeling
+- **Tools & Platforms:** Git, Docker
