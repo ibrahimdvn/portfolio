@@ -1,4 +1,4 @@
-# İbrahim Can Düven — Merakın İzinde
+# İbrahim Can Düven - Merakın İzinde
 
 Teknoloji, bilim ve insan üzerine merakla düşünen İbrahim Can Düven'in kişisel sitesi. Projeler, araştırma yazıları ve öğrenme yolculuğu bu sitede yer alır.
 
