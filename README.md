@@ -1,4 +1,4 @@
-# Personal Portfolio — İbrahim Can Düven
+# Personal Portfolio - İbrahim Can Düven
 
 A minimal, dark-themed personal portfolio website designed to showcase backend engineering projects, relational data modeling skills, and technical background. Built with a clean editorial layout and bilingual support (EN / TR).
 
